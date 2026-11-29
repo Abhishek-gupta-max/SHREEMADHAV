@@ -27,6 +27,7 @@ function initialValuesFromUrl(params) {
   if (position) values.preferredPosition = position.slice(0, 150);
   if (OPPORTUNITY_TYPES.includes(opportunity)) values.preferredOpportunity = opportunity;
   if (SECTORS.includes(sector)) values.preferredSector = sector;
+  values.declaration = false;
   values.consent = false;
   values.website = '';
   return values;
@@ -60,7 +61,7 @@ export default function ApplyPage() {
   useEffect(() => {
     if (status === 'success') return undefined;
     const timer = window.setTimeout(() => {
-      const { consent: _c, website: _w, ...draft } = values;
+      const { declaration: _d, consent: _c, website: _w, ...draft } = values;
       session.setJSON(DRAFT_KEY, draft);
     }, 400);
     return () => window.clearTimeout(timer);
@@ -137,12 +138,12 @@ export default function ApplyPage() {
 
     const formData = new FormData();
     Object.entries(values).forEach(([key, value]) => {
-      if (key === 'consent') formData.append(key, value ? 'true' : '');
+      if (key === 'consent' || key === 'declaration') formData.append(key, value ? 'true' : '');
       else formData.append(key, typeof value === 'string' ? value.trim() : value);
     });
     formData.append('language', language);
     if (jobId) formData.append('jobId', jobId);
-    formData.append('cv', files.cv[0]);
+    if (files.cv[0]) formData.append('cv', files.cv[0]);
     files.documents.forEach((file) => formData.append('documents', file));
 
     setStatus('submitting');

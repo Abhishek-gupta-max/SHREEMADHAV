@@ -80,10 +80,10 @@ CREATE TABLE IF NOT EXISTS applications (
   job_id                 INT UNSIGNED    NULL,
 
   full_name              VARCHAR(150)    NOT NULL,
-  email                  VARCHAR(190)    NOT NULL,
+  email                  VARCHAR(190)    NULL,
   phone                  VARCHAR(25)     NOT NULL,
   date_of_birth          DATE            NOT NULL,
-  gender                 ENUM('male','female','other','prefer_not_to_say') NOT NULL,
+  gender                 ENUM('male','female','other','prefer_not_to_say') NULL,
 
   city                   VARCHAR(100)    NOT NULL,
   state                  VARCHAR(100)    NOT NULL,
@@ -91,15 +91,19 @@ CREATE TABLE IF NOT EXISTS applications (
 
   qualification          VARCHAR(40)     NOT NULL,
   experience             VARCHAR(20)     NOT NULL,
-  profession             VARCHAR(150)    NOT NULL,
-  preferred_opportunity  VARCHAR(40)     NOT NULL,
+  profession             VARCHAR(150)    NULL,
+  preferred_opportunity  VARCHAR(40)     NULL,
 
   preferred_country      VARCHAR(100)    NOT NULL,
   preferred_sector       VARCHAR(60)     NOT NULL,
-  preferred_position     VARCHAR(150)    NOT NULL,
+  preferred_position     VARCHAR(150)    NULL,
+
+  has_passport           ENUM('yes','no') NULL,
+  emigration_check       ENUM('ecr','ecnr') NULL,
 
   message                TEXT            NULL,
   consent_at             DATETIME        NOT NULL,
+  declaration_at         DATETIME        NULL,
   language               VARCHAR(5)      NOT NULL DEFAULT 'en',
 
   status                 ENUM('new','under_review','shortlisted','interview','selected','rejected','closed')

@@ -14,6 +14,8 @@ export const QUALIFICATIONS = [
 ];
 export const EXPERIENCE_LEVELS = ['fresher', '0-1', '1-3', '3-5', '5-10', '10+'];
 export const OPPORTUNITY_TYPES = ['study_abroad', 'overseas_employment', 'professional_placement', 'not_sure'];
+export const PASSPORT_OPTIONS = ['yes', 'no'];
+export const EMIGRATION_CHECKS = ['ecr', 'ecnr'];
 export const SECTORS = [
   'healthcare',
   'hospitality',

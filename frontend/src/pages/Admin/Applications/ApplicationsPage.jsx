@@ -140,9 +140,9 @@ export default function ApplicationsPage() {
               <thead>
                 <tr>
                   <SortHeader label="Candidate" column="full_name" {...sortProps} />
-                  <SortHeader label="Preferred position" column="preferred_position" {...sortProps} />
+                  <th scope="col">Passport</th>
                   <SortHeader label="Country" column="preferred_country" {...sortProps} />
-                  <th scope="col">Sector</th>
+                  <th scope="col">Job field</th>
                   <th scope="col" className="num">
                     Docs
                   </th>
@@ -170,13 +170,17 @@ export default function ApplicationsPage() {
                           <div className="cell-primary">
                             <Link to={`${PATHS.admin}/applications/${row.id}`}>{row.full_name}</Link>
                             <span>
-                              <span className="mono">{row.reference_no}</span> · {row.email}
+                              <span className="mono">{row.reference_no}</span> · {row.email || row.phone}
                             </span>
                           </div>
                         </td>
-                        <td data-label="Position">{row.preferred_position}</td>
+                        <td data-label="Passport">
+                          {row.has_passport === 'yes'
+                            ? `Yes${row.emigration_check ? ` · ${row.emigration_check.toUpperCase()}` : ''}`
+                            : optionLabel('passport', row.has_passport)}
+                        </td>
                         <td data-label="Country">{row.preferred_country}</td>
-                        <td data-label="Sector">{optionLabel('sector', row.preferred_sector)}</td>
+                        <td data-label="Job field">{optionLabel('sector', row.preferred_sector)}</td>
                         <td data-label="Documents" className="num">
                           {row.document_count}
                         </td>

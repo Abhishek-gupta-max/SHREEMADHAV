@@ -12,34 +12,22 @@ export function ApplyReview({ values, files, onEdit }) {
       title: t('apply.steps.personal'),
       rows: [
         [t('apply.fields.fullName'), values.fullName],
-        [t('apply.fields.email'), values.email],
-        [t('apply.fields.phone'), values.phone],
         [t('apply.fields.dateOfBirth'), values.dateOfBirth ? formatDate(values.dateOfBirth, language) : ''],
-        [t('apply.fields.gender'), label('gender', values.gender)],
+        [t('apply.fields.phone'), values.phone],
+        [t('apply.fields.email'), values.email],
+        [t('apply.fields.location'), [values.city, values.state, values.country].filter(Boolean).join(', ')],
       ],
     },
     {
       step: 1,
-      title: t('apply.steps.location'),
-      rows: [[t('apply.fields.city'), [values.city, values.state, values.country].filter(Boolean).join(', ')]],
-    },
-    {
-      step: 2,
       title: t('apply.steps.background'),
       rows: [
-        [t('apply.fields.qualification'), label('qualification', values.qualification)],
-        [t('apply.fields.experience'), label('experience', values.experience)],
-        [t('apply.fields.profession'), values.profession],
-        [t('apply.fields.preferredOpportunity'), label('opportunity', values.preferredOpportunity)],
-      ],
-    },
-    {
-      step: 3,
-      title: t('apply.steps.preferences'),
-      rows: [
         [t('apply.fields.preferredCountry'), values.preferredCountry],
+        [t('apply.fields.qualification'), label('qualification', values.qualification)],
         [t('apply.fields.preferredSector'), label('sector', values.preferredSector)],
-        [t('apply.fields.preferredPosition'), values.preferredPosition],
+        [t('apply.fields.experience'), label('experience', values.experience)],
+        [t('apply.fields.hasPassport'), label('passport', values.hasPassport)],
+        ...(values.hasPassport === 'yes' ? [[t('apply.fields.emigrationCheck'), label('emigration', values.emigrationCheck)]] : []),
       ],
     },
   ];

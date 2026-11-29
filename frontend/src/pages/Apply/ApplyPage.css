@@ -273,6 +273,11 @@
   background: var(--sand);
 }
 
+.apply__subhead {
+  margin-top: var(--space-2);
+  font-size: var(--text-md);
+}
+
 .apply-review > h3 {
   margin-bottom: var(--space-4);
   font-size: var(--text-md);

@@ -1,9 +1,9 @@
 import { Link } from 'react-router-dom';
 import { useLanguage } from '../../context/LanguageContext.jsx';
 import { PATHS } from '../../constants/publicRoutes.js';
-import { COUNTRIES, EXPERIENCE_LEVELS, GENDERS, OPPORTUNITY_TYPES, QUALIFICATIONS, SECTORS } from '../../constants/options.js';
+import { COUNTRIES, EMIGRATION_CHECKS, EXPERIENCE_LEVELS, PASSPORT_OPTIONS, QUALIFICATIONS, SECTORS } from '../../constants/options.js';
 import { CV_ACCEPT, DOC_ACCEPT } from '../../utils/validation.js';
-import { CheckboxField, SelectField, TextField, TextareaField } from '../../components/forms/Fields.jsx';
+import { CheckboxField, SelectField, TextField } from '../../components/forms/Fields.jsx';
 import { FileDrop } from '../../components/forms/FileDrop.jsx';
 import { ApplyReview } from './ApplyReview.jsx';
 
@@ -31,16 +31,9 @@ export function StepFields({ stepKey, values, files, errors, onChange, onFilesCh
       return (
         <div className="form-grid">
           <TextField {...bind('fullName')} className="span-2" label={t('apply.fields.fullName')} hint={t('apply.fields.fullNameHint')} required autoComplete="name" maxLength={150} />
-          <TextField {...bind('email')} type="email" label={t('apply.fields.email')} required autoComplete="email" inputMode="email" maxLength={190} />
-          <TextField {...bind('phone')} type="tel" label={t('apply.fields.phone')} hint={t('apply.fields.phoneHint')} required autoComplete="tel" inputMode="tel" maxLength={20} />
           <TextField {...bind('dateOfBirth')} type="date" label={t('apply.fields.dateOfBirth')} required autoComplete="bday" min={isoDateYearsAgo(70)} max={isoDateYearsAgo(16)} />
-          <SelectField {...bind('gender')} label={t('apply.fields.gender')} required placeholder={t('apply.select')} options={options('gender', GENDERS)} />
-        </div>
-      );
-
-    case 'location':
-      return (
-        <div className="form-grid">
+          <TextField {...bind('phone')} type="tel" label={t('apply.fields.phone')} hint={t('apply.fields.phoneHint')} required autoComplete="tel" inputMode="tel" maxLength={20} />
+          <TextField {...bind('email')} className="span-2" type="email" label={t('apply.fields.email')} optionalLabel={t('common.optional')} autoComplete="email" inputMode="email" maxLength={190} />
           <TextField {...bind('city')} label={t('apply.fields.city')} required autoComplete="address-level2" maxLength={100} />
           <TextField {...bind('state')} label={t('apply.fields.state')} required autoComplete="address-level1" maxLength={100} />
           <TextField {...bind('country')} className="span-2" label={t('apply.fields.country')} required autoComplete="country-name" list="country-list" maxLength={100} />
@@ -51,25 +44,35 @@ export function StepFields({ stepKey, values, files, errors, onChange, onFilesCh
     case 'background':
       return (
         <div className="form-grid">
+          <SelectField
+            {...bind('preferredCountry')}
+            className="span-2"
+            label={t('apply.fields.preferredCountry')}
+            hint={t('apply.fields.preferredCountryHint')}
+            required
+            placeholder={t('apply.select')}
+            options={[
+              { value: t('apply.openToSuggestions'), label: t('apply.openToSuggestions') },
+              ...COUNTRIES.map((country) => ({ value: country, label: country })),
+            ]}
+          />
           <SelectField {...bind('qualification')} label={t('apply.fields.qualification')} required placeholder={t('apply.select')} options={options('qualification', QUALIFICATIONS)} />
-          <SelectField {...bind('experience')} label={t('apply.fields.experience')} required placeholder={t('apply.select')} options={options('experience', EXPERIENCE_LEVELS)} />
-          <TextField {...bind('profession')} className="span-2" label={t('apply.fields.profession')} hint={t('apply.fields.professionHint')} required autoComplete="organization-title" maxLength={150} />
-          <SelectField {...bind('preferredOpportunity')} className="span-2" label={t('apply.fields.preferredOpportunity')} required placeholder={t('apply.select')} options={options('opportunity', OPPORTUNITY_TYPES)} />
-        </div>
-      );
-
-    case 'preferences':
-      return (
-        <div className="form-grid">
-          <TextField {...bind('preferredCountry')} label={t('apply.fields.preferredCountry')} hint={t('apply.fields.preferredCountryHint')} required list="preferred-country-list" maxLength={100} autoComplete="off" />
-          <datalist id="preferred-country-list">
-            <option value={t('apply.openToSuggestions')} />
-            {COUNTRIES.map((country) => (
-              <option key={country} value={country} />
-            ))}
-          </datalist>
           <SelectField {...bind('preferredSector')} label={t('apply.fields.preferredSector')} required placeholder={t('apply.select')} options={options('sector', SECTORS)} />
-          <TextField {...bind('preferredPosition')} className="span-2" label={t('apply.fields.preferredPosition')} hint={t('apply.fields.preferredPositionHint')} required maxLength={150} />
+          <SelectField {...bind('experience')} label={t('apply.fields.experience')} required placeholder={t('apply.select')} options={options('experience', EXPERIENCE_LEVELS)} />
+          <SelectField
+            {...bind('hasPassport')}
+            label={t('apply.fields.hasPassport')}
+            required
+            placeholder={t('apply.select')}
+            options={options('passport', PASSPORT_OPTIONS)}
+            onChange={(event) => {
+              onChange('hasPassport', event.target.value);
+              if (event.target.value !== 'yes') onChange('emigrationCheck', '');
+            }}
+          />
+          {values.hasPassport === 'yes' && (
+            <SelectField {...bind('emigrationCheck')} className="span-2" label={t('apply.fields.emigrationCheck')} hint={t('apply.fields.emigrationCheckHint')} required placeholder={t('apply.select')} options={options('emigration', EMIGRATION_CHECKS)} />
+          )}
         </div>
       );
 
@@ -82,7 +85,7 @@ export function StepFields({ stepKey, values, files, errors, onChange, onFilesCh
               label={t('apply.fields.cv')}
               hint={t('apply.fields.cvHint', { size: maxSize })}
               error={errors.cv}
-              required
+              optionalLabel={t('common.optional')}
               accept={CV_ACCEPT}
               files={files.cv}
               onChange={(list) => onFilesChange('cv', list)}
@@ -107,19 +110,21 @@ export function StepFields({ stepKey, values, files, errors, onChange, onFilesCh
               removeLabel={(name) => t('apply.upload.remove', { name })}
             />
           </div>
-          <TextareaField
-            {...bind('message')}
-            className="span-2"
-            label={t('apply.fields.message')}
-            hint={t('apply.fields.messageHint')}
-            optionalLabel={t('common.optional')}
-            maxLength={2000}
-            rows={5}
-          />
-
           <div className="span-2">
             <ApplyReview values={values} files={files} onEdit={onEditStep} />
           </div>
+
+          <h3 className="span-2 apply__subhead">{t('apply.fields.declarationTitle')}</h3>
+
+          <CheckboxField
+            id="apply-declaration"
+            name="declaration"
+            className="span-2"
+            checked={values.declaration}
+            error={errors.declaration}
+            onChange={(event) => onChange('declaration', event.target.checked)}
+            label={t('apply.fields.declaration')}
+          />
 
           <CheckboxField
             id="apply-consent"

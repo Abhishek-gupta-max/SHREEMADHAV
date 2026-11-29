@@ -9,6 +9,17 @@ import { removeStoredFiles, storeUpload, validateUpload } from './file.service.j
 
 export const REFERENCE_PREFIX = 'SMOS';
 
+// Fields the form may leave out; stored as NULL rather than empty strings.
+const OPTIONAL_COLUMNS = [
+  'email',
+  'gender',
+  'profession',
+  'preferredOpportunity',
+  'preferredPosition',
+  'emigrationCheck',
+  'message',
+];
+
 export function formatReference(year, sequence) {
   return `${REFERENCE_PREFIX}-${year}-${String(sequence).padStart(5, '0')}`;
 }
@@ -19,9 +30,8 @@ export function validateApplicationFiles(files = {}) {
   const cv = files.cv?.[0];
   const supporting = files.documents || [];
 
-  if (!cv) {
-    errors.cv = 'Please attach your CV or resume.';
-  } else {
+  // The CV is optional; when one is attached it must still be a valid file.
+  if (cv) {
     const message = validateUpload(cv, 'cv');
     if (message) errors.cv = message;
   }
@@ -52,7 +62,7 @@ export async function submitApplication(input, files, { ip }) {
 
   const stored = [];
   try {
-    stored.push({ docType: 'cv', ...(await storeUpload(cv)) });
+    if (cv) stored.push({ docType: 'cv', ...(await storeUpload(cv)) });
     for (const file of supporting) stored.push({ docType: 'supporting', ...(await storeUpload(file)) });
 
     return await withTransaction(async (db) => {
@@ -60,7 +70,13 @@ export async function submitApplication(input, files, { ip }) {
       const referenceNo = formatReference(year, await ReferenceModel.next(db, year));
 
       const applicationId = await ApplicationModel.create(
-        { ...input, jobId: input.jobId ?? null, message: input.message || null, referenceNo, submittedIp: ip },
+        {
+          ...input,
+          ...Object.fromEntries(OPTIONAL_COLUMNS.map((key) => [key, input[key] || null])),
+          jobId: input.jobId ?? null,
+          referenceNo,
+          submittedIp: ip,
+        },
         db,
       );
 

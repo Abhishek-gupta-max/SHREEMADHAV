@@ -1,10 +1,12 @@
 import { z } from 'zod';
 import {
   APPLICATION_STATUSES,
+  EMIGRATION_CHECKS,
   EXPERIENCE_LEVELS,
   GENDERS,
   LOCALES,
   OPPORTUNITY_TYPES,
+  PASSPORT_OPTIONS,
   QUALIFICATIONS,
   SECTORS,
 } from '../config/constants.js';
@@ -23,40 +25,53 @@ function ageOn(dateString, today = new Date()) {
   return age;
 }
 
-export const createApplicationSchema = z.object({
-  fullName: line('Full name', { min: 3, max: 150 }),
-  email,
-  phone,
-  dateOfBirth: isoDate.refine((value) => {
-    const age = ageOn(value);
-    return age >= MIN_AGE && age <= MAX_AGE;
-  }, `Applicants must be between ${MIN_AGE} and ${MAX_AGE} years old`),
-  gender: oneOf(GENDERS, 'Select a gender option'),
+const checked = (message) =>
+  z
+    .union([z.literal('true'), z.literal(true), z.literal('on')], { error: () => message })
+    .transform(() => true);
 
-  city: line('City', { max: 100 }),
-  state: line('State / province', { max: 100 }),
-  country: line('Country', { max: 100 }),
+export const createApplicationSchema = z
+  .object({
+    fullName: line('Full name', { min: 3, max: 150 }),
+    dateOfBirth: isoDate.refine((value) => {
+      const age = ageOn(value);
+      return age >= MIN_AGE && age <= MAX_AGE;
+    }, `Applicants must be between ${MIN_AGE} and ${MAX_AGE} years old`),
+    phone,
+    email: optional(email),
 
-  qualification: oneOf(QUALIFICATIONS, 'Select your highest qualification'),
-  experience: oneOf(EXPERIENCE_LEVELS, 'Select your experience'),
-  profession: line('Current profession', { max: 150 }),
-  preferredOpportunity: oneOf(OPPORTUNITY_TYPES, 'Select the type of opportunity'),
+    city: line('City', { max: 100 }),
+    state: line('State / province', { max: 100 }),
+    country: line('Country', { max: 100 }),
 
-  preferredCountry: line('Preferred country', { max: 100 }),
-  preferredSector: oneOf(SECTORS, 'Select a preferred sector'),
-  preferredPosition: line('Preferred position', { max: 150 }),
+    preferredCountry: line('Country interested in', { max: 100 }),
+    qualification: oneOf(QUALIFICATIONS, 'Select your highest qualification'),
+    preferredSector: oneOf(SECTORS, 'Select your job field'),
+    experience: oneOf(EXPERIENCE_LEVELS, 'Select your experience'),
+    hasPassport: oneOf(PASSPORT_OPTIONS, 'Tell us whether you have a passport'),
+    emigrationCheck: optional(oneOf(EMIGRATION_CHECKS, 'Select ECR or ECNR')),
 
-  message: optional(paragraph('Message', { max: 2000 })),
-  consent: z
-    .union([z.literal('true'), z.literal(true), z.literal('on')], {
-      error: () => 'Please confirm your consent to continue',
-    })
-    .transform(() => true),
-  language: z.preprocess((value) => (LOCALES.includes(value) ? value : 'en'), z.enum(LOCALES)),
-  jobId: optional(z.coerce.number().int().positive()),
-  // Honeypot field: hidden from people, so any value marks an automated submission.
-  website: z.string().max(200).optional(),
-});
+    // No longer asked on the form, but still accepted (e.g. filled from a job link).
+    gender: optional(oneOf(GENDERS, 'Select a gender option')),
+    profession: optional(line('Current profession', { max: 150 })),
+    preferredOpportunity: optional(oneOf(OPPORTUNITY_TYPES, 'Select the type of opportunity')),
+    preferredPosition: optional(line('Preferred position', { max: 150 })),
+    message: optional(paragraph('Message', { max: 2000 })),
+
+    declaration: checked('Please confirm that the information provided is true and correct'),
+    consent: checked('Please authorise us to contact you to continue'),
+    language: z.preprocess((value) => (LOCALES.includes(value) ? value : 'en'), z.enum(LOCALES)),
+    jobId: optional(z.coerce.number().int().positive()),
+    // Honeypot field: hidden from people, so any value marks an automated submission.
+    website: z.string().max(200).optional(),
+  })
+  .superRefine((value, ctx) => {
+    if (value.hasPassport === 'yes' && !value.emigrationCheck) {
+      ctx.addIssue({ code: 'custom', path: ['emigrationCheck'], message: 'Select ECR or ECNR' });
+    }
+  })
+  // ECR/ECNR is printed in the passport, so it is meaningless without one.
+  .transform((value) => (value.hasPassport === 'no' ? { ...value, emigrationCheck: undefined } : value));
 
 export const listApplicationsQuery = z.object({
   ...paginationQuery,

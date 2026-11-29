@@ -328,7 +328,7 @@ const siteEn = {
     faqs: [
       {
         q: 'How do I apply?',
-        a: 'Click "Apply Now", complete the five-step online form and upload your CV. You will receive an application ID as soon as you submit.',
+        a: 'Click "Apply Now", complete the short three-step online form (attaching your CV is optional). You will receive an application ID as soon as you submit.',
       },
       {
         q: 'What documents do I need?',

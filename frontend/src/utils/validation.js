@@ -33,10 +33,10 @@ export function ageFrom(dateString, today = new Date()) {
   return age;
 }
 
-/** Returns a translated error for the CV, or null. */
+/** Returns a translated error for the (optional) CV, or null. */
 export function validateCv(files, t) {
   const file = files[0];
-  if (!file) return t('apply.errors.cvRequired');
+  if (!file) return null;
   if (!CV_EXTENSIONS.includes(extension(file.name))) return t('apply.errors.cvType');
   if (file.size > MAX_FILE_SIZE_MB * 1024 * 1024) return t('apply.errors.fileSize', { name: file.name, size: MAX_FILE_SIZE_MB });
   return null;

@@ -4,7 +4,7 @@ import { likeTerm } from '../utils/pagination.js';
 const LIST_COLUMNS = `
   a.id, a.reference_no, a.full_name, a.email, a.phone, a.city, a.country,
   a.preferred_country, a.preferred_sector, a.preferred_position, a.preferred_opportunity,
-  a.experience, a.status, a.created_at, a.updated_at`;
+  a.experience, a.has_passport, a.emigration_check, a.status, a.created_at, a.updated_at`;
 
 const SORTABLE = {
   created_at: 'a.created_at',
@@ -60,13 +60,13 @@ export const ApplicationModel = {
       `INSERT INTO applications (
          reference_no, job_id, full_name, email, phone, date_of_birth, gender,
          city, state, country, qualification, experience, profession, preferred_opportunity,
-         preferred_country, preferred_sector, preferred_position, message,
-         consent_at, language, submitted_ip
+         preferred_country, preferred_sector, preferred_position, has_passport, emigration_check, message,
+         consent_at, declaration_at, language, submitted_ip
        ) VALUES (
          :referenceNo, :jobId, :fullName, :email, :phone, :dateOfBirth, :gender,
          :city, :state, :country, :qualification, :experience, :profession, :preferredOpportunity,
-         :preferredCountry, :preferredSector, :preferredPosition, :message,
-         UTC_TIMESTAMP(), :language, :submittedIp
+         :preferredCountry, :preferredSector, :preferredPosition, :hasPassport, :emigrationCheck, :message,
+         UTC_TIMESTAMP(), UTC_TIMESTAMP(), :language, :submittedIp
        )`,
       data,
     );

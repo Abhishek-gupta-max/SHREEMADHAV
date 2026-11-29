@@ -150,13 +150,17 @@ export default function ApplicationDetailPage() {
           </p>
           <h1>{application.full_name}</h1>
           <p className="text-muted">
-            Received {formatDateTime(application.created_at)} · {application.preferred_position} · {application.preferred_country}
+            {[`Received ${formatDateTime(application.created_at)}`, application.preferred_position, application.preferred_country]
+              .filter(Boolean)
+              .join(' · ')}
           </p>
         </div>
         <div className="admin-page-header__actions">
-          <Button href={`mailto:${application.email}`} variant="secondary" size="sm" icon="mail" iconPosition="start">
-            Email
-          </Button>
+          {application.email && (
+            <Button href={`mailto:${application.email}`} variant="secondary" size="sm" icon="mail" iconPosition="start">
+              Email
+            </Button>
+          )}
           <Button href={telHref(application.phone)} variant="secondary" size="sm" icon="phone" iconPosition="start">
             Call
           </Button>
@@ -185,43 +189,51 @@ export default function ApplicationDetailPage() {
           <Panel title="Personal information">
             <DetailList
               rows={[
-                ['Full name', application.full_name],
-                ['Email', <a key="e" href={`mailto:${application.email}`}>{application.email}</a>],
-                ['Phone', <a key="p" href={telHref(application.phone)}>{application.phone}</a>],
+                ['Full name (as in passport)', application.full_name],
                 ['Date of birth', `${formatDate(application.date_of_birth)} (age ${ageFrom(application.date_of_birth)})`],
-                ['Gender', optionLabel('gender', application.gender)],
-                ['Location', [application.city, application.state, application.country].join(', ')],
+                ['Contact', <a key="p" href={telHref(application.phone)}>{application.phone}</a>],
+                ['Email', application.email ? <a key="e" href={`mailto:${application.email}`}>{application.email}</a> : '—'],
+                ['Location', [application.city, application.state, application.country].filter(Boolean).join(', ')],
+                // Asked by the earlier version of the form only.
+                ...(application.gender ? [['Gender', optionLabel('gender', application.gender)]] : []),
               ]}
             />
           </Panel>
 
-          <Panel title="Education & experience">
+          <Panel title="Job & passport">
             <DetailList
               rows={[
-                ['Highest qualification', optionLabel('qualification', application.qualification)],
-                ['Work experience', optionLabel('experience', application.experience)],
-                ['Current profession', application.profession],
-                ['Preferred opportunity', optionLabel('opportunity', application.preferred_opportunity)],
+                ['Country interested in', application.preferred_country],
+                ['Qualification', optionLabel('qualification', application.qualification)],
+                ['Job field', optionLabel('sector', application.preferred_sector)],
+                ['Experience', optionLabel('experience', application.experience)],
+                ['Passport', optionLabel('passport', application.has_passport)],
+                ['ECR / ECNR', application.has_passport === 'yes' ? optionLabel('emigration', application.emigration_check) : '—'],
+                ...(application.profession ? [['Current profession', application.profession]] : []),
+                ...(application.preferred_opportunity
+                  ? [['Preferred opportunity', optionLabel('opportunity', application.preferred_opportunity)]]
+                  : []),
+                ...(application.preferred_position ? [['Preferred position / course', application.preferred_position]] : []),
               ]}
             />
           </Panel>
 
-          <Panel title="Preferences">
+          <Panel title="Submission">
             <DetailList
               rows={[
-                ['Preferred country', application.preferred_country],
-                ['Preferred sector', optionLabel('sector', application.preferred_sector)],
-                ['Preferred position / course', application.preferred_position],
                 ['Applied for opening', application.job_title || 'General application'],
                 ['Form language', { en: 'English', hi: 'Hindi', pa: 'Punjabi' }[application.language] || application.language],
+                ['Declaration accepted', application.declaration_at ? formatDateTime(application.declaration_at) : '—'],
                 ['Consent recorded', formatDateTime(application.consent_at)],
               ]}
             />
           </Panel>
 
-          <Panel title="Message from candidate">
-            {application.message ? <p className="app-detail__message">{application.message}</p> : <p className="text-muted">No message was included.</p>}
-          </Panel>
+          {application.message && (
+            <Panel title="Message from candidate">
+              <p className="app-detail__message">{application.message}</p>
+            </Panel>
+          )}
 
           <Panel title="Documents" description={`${documents.length} file${documents.length === 1 ? '' : 's'}`} flush>
             {documents.length === 0 ? (
