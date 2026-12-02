@@ -21,6 +21,15 @@ const siteEn = {
     },
   },
 
+  announcement: {
+    eyebrow: 'Important Announcement',
+    title: 'RA Licence – Coming Soon',
+    badge: 'Coming Soon',
+    text: 'We are pleased to announce that our RA Licence process is underway. We are working towards bringing you more opportunities and enhanced recruitment services. Stay connected with Shree Madhav for upcoming updates.',
+    continue: 'Continue to Website',
+    close: 'Close announcement',
+  },
+
   notice: {
     label: 'Company Info',
     items: [

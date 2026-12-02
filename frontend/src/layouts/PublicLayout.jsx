@@ -7,6 +7,7 @@ import { SiteFooter } from '../components/site/SiteFooter.jsx';
 import { PageLoader } from '../components/common/Spinner.jsx';
 import { ErrorBoundary } from '../components/common/ErrorBoundary.jsx';
 import { AssistantWidget } from '../components/assistant/AssistantWidget.jsx';
+import { AnnouncementPopup } from '../components/site/AnnouncementPopup.jsx';
 import '../styles/site.css';
 
 /** Scrolls to the top on navigation, or to the #hash target when present. */
@@ -45,6 +46,7 @@ export function PublicLayout() {
         </main>
         <SiteFooter />
         <AssistantWidget />
+        <AnnouncementPopup />
       </div>
     </SettingsProvider>
   );
