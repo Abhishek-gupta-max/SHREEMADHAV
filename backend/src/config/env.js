@@ -1,9 +1,12 @@
+import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import dotenv from 'dotenv';
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-dotenv.config({ path: path.join(rootDir, '.env'), quiet: true });
+// Local development uses backend/.env; a deployed copy without it falls back to .env.production.
+const localEnv = path.join(rootDir, '.env');
+dotenv.config({ path: fs.existsSync(localEnv) ? localEnv : path.join(rootDir, '.env.production'), quiet: true });
 
 const required = (name) => {
   const value = process.env[name];
