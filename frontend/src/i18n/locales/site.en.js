@@ -31,8 +31,9 @@ const siteEn = {
   },
 
   notice: {
-    label: 'Company Info',
+    label: 'Approved By Ministry of External Affairs, Government of India',
     items: [
+      'Approved By Ministry of External Affairs, Government of India',
       'Registered under the Companies Act, 2013',
       'CIN: {cin}',
       'Registered Office: {address}',

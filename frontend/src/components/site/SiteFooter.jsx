@@ -195,6 +195,18 @@ export function SiteFooter() {
               </button>
             </div>
           </div>
+
+          <p className="mt-6 text-center text-[11px] text-slate-500">
+            Website Developed by{' '}
+            <a
+              href="https://ajlegalconsultant.in/services/business-website"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-slate-400 hover:text-gold-300 font-semibold underline-offset-2 hover:underline transition-colors"
+            >
+              Aj Legal Consultant (I) Private Limited
+            </a>
+          </p>
         </div>
       </div>
     </footer>
